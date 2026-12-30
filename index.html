@@ -26,7 +26,7 @@
   #after.show { display:block; }
   #after h2 { font-size:1rem; color:var(--muted); font-weight:500; }
   .row { display:flex; flex-wrap:wrap; gap:8px; }
-  a.chip { padding:12px 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-weight:600; }
+  a.chip { flex:1 1 160px; padding:16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-weight:600; font-size:1.05rem; text-align:center; }
   a.chip:hover { border-color:var(--accent); }
   .hint { color:var(--muted); font-size:.85rem; margin-top:20px; line-height:1.5; }
   .warn { display:none; margin-top:16px; padding:12px 16px; border-radius:10px; background:#3a2b12; color:#ffd9a0; font-size:.9rem; }
@@ -50,7 +50,7 @@
     <label><input type="checkbox" class="site" value="apkmirror" checked> APKMirror <span class="desc">Verified, clean APKs</span></label>
   </fieldset>
 
-  <div class="warn" id="warn">Your browser blocked some pop-ups. Allow pop-ups for this page, or use the site links below.</div>
+  <div class="warn" id="warn">Pop-ups were blocked here (AntiGem's chat preview blocks them). Tap each site button below instead — or open this page in AntiGem's built-in browser or Chrome, where one tap opens all sites.</div>
 
   <section id="after">
     <h2 id="after-title">Results on:</h2>
@@ -58,7 +58,7 @@
   </section>
 
   <p class="hint">
-    “Search all” opens each site's search results in a new tab. Links stay below in case your browser blocks pop-ups.
+    “Search all” opens each site's search results in a new tab. In AntiGem's chat preview pop-ups are blocked, so tap each site button instead — or open this page in AntiGem's built-in browser (tap the link, choose built-in browser) where pop-ups from a tap are allowed.
     Tip: bookmark this page with <code>?q=appname</code> to search instantly, e.g. <code>?q=minecraft</code>.
   </p>
 </main>
@@ -112,6 +112,7 @@
     }
     if (opened < sites.length) warn.classList.add("show");
     renderLinks(query);
+    after.scrollIntoView({ behavior: "smooth", block: "nearest" });
     history.replaceState(null, "", "?q=" + encodeURIComponent(query));
   }
 
