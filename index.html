@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APK Multi-Search — APKVision · APKPure · APKMirror</title>
+<meta name="description" content="Search APKVision, APKPure and APKMirror for an Android app at the same time.">
+<style>
+  :root { color-scheme: dark; --bg:#0f1115; --card:#1a1e27; --line:#2b3140; --text:#e8eaf0; --muted:#9aa3b5; --accent:#4f8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:.95rem; }
+  form { display:flex; gap:8px; }
+  input[type="search"] { flex:1; min-width:0; padding:14px 16px; font-size:1.05rem; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); }
+  input[type="search"]:focus { outline:2px solid var(--accent); outline-offset:1px; }
+  button.go { padding:14px 20px; font-size:1.05rem; font-weight:600; border:0; border-radius:10px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.go:active { opacity:.85; }
+  fieldset { border:1px solid var(--line); border-radius:10px; margin:16px 0 0; padding:12px 16px; }
+  legend { color:var(--muted); font-size:.85rem; padding:0 6px; }
+  .sites label { display:flex; align-items:center; gap:10px; padding:8px 0; font-size:1rem; cursor:pointer; }
+  .sites input { width:20px; height:20px; accent-color:var(--accent); }
+  .sites .desc { color:var(--muted); font-size:.85rem; margin-left:auto; text-align:right; }
+  #after { display:none; margin-top:24px; }
+  #after.show { display:block; }
+  #after h2 { font-size:1rem; color:var(--muted); font-weight:500; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; }
+  a.chip { padding:12px 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); text-decoration:none; font-weight:600; }
+  a.chip:hover { border-color:var(--accent); }
+  .hint { color:var(--muted); font-size:.85rem; margin-top:20px; line-height:1.5; }
+  .warn { display:none; margin-top:16px; padding:12px 16px; border-radius:10px; background:#3a2b12; color:#ffd9a0; font-size:.9rem; }
+  .warn.show { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔍 APK Multi-Search</h1>
+  <p class="sub">Type an app name once — search APKVision, APKPure and APKMirror at the same time.</p>
+
+  <form id="form">
+    <input type="search" id="q" placeholder="e.g. Minecraft, WhatsApp, Spotify…" autocomplete="off" autofocus>
+    <button class="go" type="submit">Search all</button>
+  </form>
+
+  <fieldset class="sites">
+    <legend>Sites to search</legend>
+    <label><input type="checkbox" class="site" value="apkvision" checked> APKVision <span class="desc">MOD APKs</span></label>
+    <label><input type="checkbox" class="site" value="apkpure" checked> APKPure <span class="desc">Play Store mirror</span></label>
+    <label><input type="checkbox" class="site" value="apkmirror" checked> APKMirror <span class="desc">Verified, clean APKs</span></label>
+  </fieldset>
+
+  <div class="warn" id="warn">Your browser blocked some pop-ups. Allow pop-ups for this page, or use the site links below.</div>
+
+  <section id="after">
+    <h2 id="after-title">Results on:</h2>
+    <div class="row" id="links"></div>
+  </section>
+
+  <p class="hint">
+    “Search all” opens each site's search results in a new tab. Links stay below in case your browser blocks pop-ups.
+    Tip: bookmark this page with <code>?q=appname</code> to search instantly, e.g. <code>?q=minecraft</code>.
+  </p>
+</main>
+
+<script>
+  const SITES = {
+    apkvision: q => "https://apkvision.com/?s=" + encodeURIComponent(q),
+    apkpure:   q => "https://apkpure.com/search?q=" + encodeURIComponent(q),
+    apkmirror: q => "https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=" + encodeURIComponent(q),
+  };
+  const LABELS = { apkvision: "APKVision", apkpure: "APKPure", apkmirror: "APKMirror" };
+
+  const form = document.getElementById("form");
+  const input = document.getElementById("q");
+  const after = document.getElementById("after");
+  const links = document.getElementById("links");
+  const warn = document.getElementById("warn");
+  const title = document.getElementById("after-title");
+
+  function selected() {
+    return [...document.querySelectorAll(".site:checked")].map(c => c.value);
+  }
+
+  function renderLinks(query) {
+    const sites = selected();
+    title.textContent = 'Results for "' + query + '" on:';
+    links.textContent = "";
+    for (const key of sites) {
+      const a = document.createElement("a");
+      a.className = "chip";
+      a.href = SITES[key](query);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = LABELS[key] + " ↗";
+      links.appendChild(a);
+    }
+    after.classList.toggle("show", sites.length > 0);
+  }
+
+  function search(query) {
+    query = query.trim();
+    if (!query) { input.focus(); return; }
+    const sites = selected();
+    if (!sites.length) { warn.textContent = "Tick at least one site above."; warn.classList.add("show"); return; }
+    warn.classList.remove("show");
+
+    let opened = 0;
+    for (const key of sites) {
+      const w = window.open(SITES[key](query), "_blank", "noopener");
+      if (w) opened++;
+    }
+    if (opened < sites.length) warn.classList.add("show");
+    renderLinks(query);
+    history.replaceState(null, "", "?q=" + encodeURIComponent(query));
+  }
+
+  form.addEventListener("submit", e => { e.preventDefault(); search(input.value); });
+  document.querySelectorAll(".site").forEach(c =>
+    c.addEventListener("change", () => { if (input.value.trim()) renderLinks(input.value.trim()); }));
+
+  const initial = new URLSearchParams(location.search).get("q");
+  if (initial) { input.value = initial; renderLinks(initial.trim()); }
+</script>
+</body>
+</html>
